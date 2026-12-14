@@ -110,7 +110,7 @@ class StarRatingField extends acf_field
 
         $starClasses = apply_filters(
             'star_rating_field_admin_star_classes',
-            array('fa fa-star-o', 'fa fa-star-half-o', 'fa fa-star')
+            array('fa-regular fa-star-sharp', 'fa-solid fa-star-sharp-half-stroke', 'fa-solid fa-star-sharp')
         );
 
         if (count($starClasses) !== 3) {

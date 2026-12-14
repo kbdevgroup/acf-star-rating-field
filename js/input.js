@@ -1,81 +1,101 @@
-(function($){
-	function initialiseField( $el ) {
-		if (!window.starClasses) {
-			return;
-		}
-		var container = $el;
-		var starList = $("ul", container);
-		var starListItems = $("li", starList);
-		var starListItemStars = $("i", starListItems);
-		var starField = $("input", container);
-		var clearButton = $("a.clear-button", container);
-		var allowHalf = (starField.data('allow-half') == 1);
-		var emptyClass = window.starClasses[0];
-		var halfClass = window.starClasses[1];
-		var fullClass = window.starClasses[2];
+(function ($) {
+    function initialiseField($el) {
+        if (!window.starClasses) {
+            return;
+        }
 
-		starListItems.bind("click", function(e){
-			e.preventDefault();
+        const container = $el;
+        const starList = $("ul", container);
+        const starListItems = $("li", starList);
+        const iconType = starListItems[0].children[0].nodeName === "svg" ? "svg" : "i"
+        const starListItemStars = $(iconType, starListItems);
+        const starField = $("input", container);
+        const clearButton = $("a.clear-button", container);
+        const allowHalf = (starField.data('allow-half') === 1);
+        const emptyClass = window.starClasses[0];
+        const halfClass = window.starClasses[1];
+        const fullClass = window.starClasses[2];
 
-			var starValue = $(this).index();
-			starField.val(starValue + 1);
-			
-			if (allowHalf) {
-				var width = $(this).innerWidth();
-				var offset = $(this).offset(); 
-				var leftSideClicked = (width / 2) > (e.pageX - offset.left);
+        starListItems.bind("click mousemove mouseleave", function (e) {
+            e.preventDefault();
 
-				if (leftSideClicked) {
-					starField.val(starField.val() - 0.5);
-				}
-			}
+            const currentVal = starField.val();
+            let newVal = 0;
+            const starValue = $(this).index();
+            newVal = starValue + 1;
 
-			clearActiveStarClassesFromList();
+            if (allowHalf) {
+                const width = $(this).innerWidth();
+                const offset = $(this).offset();
+                const leftSideClicked = (width / 2) > (e.pageX - offset.left);
 
-			starListItems.each(function(index){
-				var icon = $('i', $(this));
-				var starValue = starField.val();
+                if (leftSideClicked) {
+                    newVal = newVal - 0.5;
+                }
+            }
 
-				if (index < starValue) {
-					icon.removeClass(emptyClass)
-						.removeClass(halfClass)
-						.addClass(fullClass);
+            clearActiveStarClassesFromList();
 
-					if (allowHalf && (index + .5 == starValue)) {
-						icon.removeClass(fullClass);
-						icon.addClass(halfClass);
-					}
-				}
-			});
+            if (e.type === "click") {
+                starField.val(newVal);
+            } else if (e.type === "mouseleave") {
+                starField.val(currentVal);
+                newVal = currentVal;
+            }
 
-			starField.trigger("change");
-		});
+            starListItems.each(function (index) {
+                const icon = $(iconType, $(this));
+                const starValue = newVal;
 
-		clearButton.bind("click", function(e){
-			e.preventDefault();
+                if (index < starValue) {
+                    icon.removeClass(emptyClass)
+                        .removeClass(halfClass)
+                        .addClass(fullClass);
 
-			clearActiveStarClassesFromList();
+                    if (allowHalf && (index + .5 === starValue)) {
+                        icon.removeClass(fullClass);
+                        icon.addClass(halfClass);
+                    }
+                } else {
+                    icon.removeClass(fullClass)
+                        .removeClass(halfClass);
+                    icon.addClass(emptyClass);
+                }
+            });
 
-			starField.val(0);
+            starField.trigger("change");
+        });
 
-			starField.trigger("change");
-		});
+        starListItems.bind("mouseleave", function (e) {
 
-		function clearActiveStarClassesFromList()
-		{
-			starListItemStars
-				.removeClass(fullClass)
-				.removeClass(halfClass)
-				.addClass(emptyClass);
-		}	
-	}
-	
-	// Instantiate
-	acf.add_action('ready append', function($el) {
-		acf.get_fields({
-			type: 'star_rating_field'
-		}, $el).each(function(){
-			initialiseField($(this));
-		});
-	});
+        });
+
+        clearButton.bind("click", function (e) {
+            e.preventDefault();
+
+            clearActiveStarClassesFromList();
+
+            starField.val(0);
+
+            starField.trigger("change");
+        });
+
+        function clearActiveStarClassesFromList() {
+            starListItemStars
+                .removeClass(fullClass)
+                .removeClass(halfClass)
+                .addClass(emptyClass);
+        }
+    }
+
+    // Instantiate
+    acf.add_action('ready append', function ($el) {
+        acf.get_fields({
+            type: 'star_rating_field'
+        }, $el).each(function () {
+            setTimeout(() => {
+                initialiseField($(this));
+            }, 500);
+        });
+    });
 })(jQuery);
